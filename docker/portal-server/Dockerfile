@@ -99,7 +99,12 @@ RUN apt-get --assume-yes --verbose-versions --no-install-recommends install \
       libldap-2.5-0 \
       libsasl2-2 \
       python3-univention-directory-manager-rest-client \
-    && useradd -m -d /app app
+      # The GroupsContentFetcher imports "univention.ldap_cache". Without it the
+      # groups cache cannot be built on UCS.
+      univention-group-membership-cache \
+    && useradd -m -d /app app \
+    # "univention.ldap_cache" expects a "listener" user to exist.
+    && useradd -m listener
 WORKDIR /app/
 
 RUN mkdir -p /var/log/univention/ \
