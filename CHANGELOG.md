@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.98.2](https://git.knut.univention.de/univention/dev/projects/portal/compare/v0.98.1...v0.98.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **portal-frontend:** do not announce a link type for submenu parents ([ff1d79d](https://git.knut.univention.de/univention/dev/projects/portal/commit/ff1d79d5a5ec44559e81772288471b49d3db2164)), closes [univention/dev/projects/portal#766](https://git.knut.univention.de/univention/dev/projects/portal/issues/766)
+* **portal-frontend:** make the tile tooltip dismissible and hoverable ([c6c40b5](https://git.knut.univention.de/univention/dev/projects/portal/commit/c6c40b5a5ff6f089e38c5cc577961625de394eba)), closes [univention/dev/projects/portal#765](https://git.knut.univention.de/univention/dev/projects/portal/issues/765)
+
 ## [0.98.1](https://git.knut.univention.de/univention/dev/projects/portal/compare/v0.98.0...v0.98.1) (2026-11-20)
 
 
