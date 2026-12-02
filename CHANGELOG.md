@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.98.3](https://git.knut.univention.de/univention/dev/projects/portal/compare/v0.98.2...v0.98.3) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** Update nubus-common Docker tag to v0.30.1 ([5ead135](https://git.knut.univention.de/univention/dev/projects/portal/commit/5ead135ebedd75fba3fd2292c7255e45df626a19)), closes [#0](https://git.knut.univention.de/univention/dev/projects/portal/issues/0)
+
 ## [0.98.2](https://git.knut.univention.de/univention/dev/projects/portal/compare/v0.98.1...v0.98.2) (2026-12-01)
 
 
