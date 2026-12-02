@@ -4,7 +4,7 @@
  */
 
 import { WidgetDefinition } from '@/jsHelper/forms';
-import { sanitizeFrontendValues } from '@/views/selfservice/helper';
+import { sanitizeBackendWidget, sanitizeFrontendValues } from '@/views/selfservice/helper';
 
 const widgets: WidgetDefinition[] = [
   { type: 'ImageUploader', name: 'image', label: 'Image' },
@@ -42,5 +42,21 @@ describe('sanitizeFrontendValues', () => {
     const values = { image: '', multi: ['value1'], date: '2022-01-01', password: {} };
     const result = sanitizeFrontendValues(values, widgets);
     expect(result.password).toBe('');
+  });
+});
+
+describe('sanitizeBackendWidget', () => {
+  test('limits jpegPhoto uploads to JPEG, PNG and WebP', () => {
+    const widget = sanitizeBackendWidget({
+      editable: true,
+      readonly: false,
+      type: 'ImageUploader',
+      syntax: 'jpegPhoto',
+      id: 'jpegPhoto',
+      label: 'Your picture',
+      required: false,
+      description: '',
+    });
+    expect(widget.accept).toBe('image/png,image/jpeg,image/webp');
   });
 });
