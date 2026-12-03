@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # SPDX-FileCopyrightText: 2025-2026 Univention GmbH
 
-FROM gitregistry.knut.univention.de/univention/dev/projects/ucs-base-image/ucs-distroless-python:5.3.0-build.20261119@sha256:eff017317b60195fd2881f16644461bb3b90bddbecb2c9772d20e06bd2128828 AS build
+FROM gitregistry.knut.univention.de/univention/dev/projects/ucs-base-image/ucs-distroless-python:5.3.0-build.20261203@sha256:fe3583899b83bdc3a906bf21555289301437b9b79ce0de4be941d87b9c0e7974 AS build
 
 # UID 1000 cannot write to /app. The final stage runs as 1000 again.
 # hadolint ignore=DL3002
@@ -20,7 +20,7 @@ COPY pyproject.toml uv.lock ./
 RUN ["uv", "sync", "--locked", "--no-dev"]
 
 
-FROM gitregistry.knut.univention.de/univention/dev/projects/ucs-base-image/ucs-distroless-python:5.3.0-build.20261119@sha256:eff017317b60195fd2881f16644461bb3b90bddbecb2c9772d20e06bd2128828 AS final
+FROM gitregistry.knut.univention.de/univention/dev/projects/ucs-base-image/ucs-distroless-python:5.3.0-build.20261203@sha256:fe3583899b83bdc3a906bf21555289301437b9b79ce0de4be941d87b9c0e7974 AS final
 
 ENV PATH=/app/.venv/bin:$PATH
 
