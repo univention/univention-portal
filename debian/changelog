@@ -1,3 +1,9 @@
+univention-portal (6.2.1) UNRELEASED; urgency=medium
+
+  * Bug #60266: UCS 5.2-8 version bump
+
+ -- Rehema Owino <rehema.owino@univention.de>  Fri, 04 Dec 2026 15:46:13 +0300
+
 univention-portal (6.2.0) unstable; urgency=medium
 
   [ Ivan Barbecho Delgado ]
