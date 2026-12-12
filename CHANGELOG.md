@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.98.5](https://git.knut.univention.de/univention/dev/projects/portal/compare/v0.98.4...v0.98.5) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** Update Base Image ([c517eb5](https://git.knut.univention.de/univention/dev/projects/portal/commit/c517eb5e85911bbc09d85820d88d6eca5839909b)), closes [#0](https://git.knut.univention.de/univention/dev/projects/portal/issues/0)
+
 ## [0.98.4](https://git.knut.univention.de/univention/dev/projects/portal/compare/v0.98.3...v0.98.4) (2026-12-03)
 
 
