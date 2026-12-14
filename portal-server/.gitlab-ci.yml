@@ -19,7 +19,7 @@ include:
 
 generate-joinscript-data:
   stage: "prepare"
-  image: "gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/stack-data/joinscript-tools:latest@sha256:70235f671582a9e3aaf98faa9769c7a9af65a2418a9f939a8c9243d6a715d5f8"
+  image: "gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/stack-data/joinscript-tools:latest@sha256:9e02f44e86870cbffb4c67950db6214b5e4fd2318f3891be8d4866632375ee1a"
   needs: []
   script:
     - |
