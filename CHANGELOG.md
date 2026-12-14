@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.98.6](https://git.knut.univention.de/univention/dev/projects/portal/compare/v0.98.5...v0.98.6) (2026-12-14)
+
+
+### Bug Fixes
+
+* **deps:** fix CVE-2026-144292 in dompurify ([21f963f](https://git.knut.univention.de/univention/dev/projects/portal/commit/21f963f1a9e1fd564775c59d3cf093603f369edc)), closes [univention/dev/internal/team-nubus#1692](https://git.knut.univention.de/univention/dev/internal/team-nubus/issues/1692)
+
 ## [0.98.5](https://git.knut.univention.de/univention/dev/projects/portal/compare/v0.98.4...v0.98.5) (2026-12-12)
 
 
