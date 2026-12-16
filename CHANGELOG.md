@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.99.0](https://git.knut.univention.de/univention/dev/projects/portal/compare/v0.98.6...v0.99.0) (2026-12-16)
+
+
+### Features
+
+* **ucs:** add the portal entry "Register Passkey" ([a80b9ff](https://git.knut.univention.de/univention/dev/projects/portal/commit/a80b9ff3d23dc96079af4694c8f0c2b66f8c4261)), closes [univention/dev/ucs#3794](https://git.knut.univention.de/univention/dev/ucs/issues/3794)
+
 ## [0.98.6](https://git.knut.univention.de/univention/dev/projects/portal/compare/v0.98.5...v0.98.6) (2026-12-14)
 
 
