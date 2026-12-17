@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.99.2](https://git.knut.univention.de/univention/dev/projects/portal/compare/v0.99.1...v0.99.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** Update nubus/images/wait-for-dependency Docker tag to v0.36.25 ([5a3f4d4](https://git.knut.univention.de/univention/dev/projects/portal/commit/5a3f4d4dc943bfacd25abe176249c0dba8d270b4)), closes [#0](https://git.knut.univention.de/univention/dev/projects/portal/issues/0)
+
 ## [0.99.1](https://git.knut.univention.de/univention/dev/projects/portal/compare/v0.99.0...v0.99.1) (2026-12-17)
 
 
