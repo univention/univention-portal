@@ -18,6 +18,10 @@ include:
       - "jobs/generate-filesystem-sbom.yaml"
   - component: "$CI_SERVER_FQDN/univention/dev/nubus-for-k8s/common-ci/vul-man@v1.74.0"
 
+default:
+  tags:
+    - "dae-m"
+
 build-debian-package-builder:
   stage: "prepare"
   extends: ".buildkit"
