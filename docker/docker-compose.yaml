@@ -203,7 +203,7 @@ services:
         target: /app/univention-portal-server
 
   test-chart-portal-frontend:
-    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.2@sha256:ddbefe5c47007c0a95ca9fb9052a920bfc5c80fb03f254bd6f5fd532c60c425b
+    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.4@sha256:ba5745426bc2486c1404bce21362c1bdc8f34df9cb48e519dfd4ed8c2fb1769c
     command: pytest tests/helm/chart
     profiles:
       - test
@@ -213,7 +213,7 @@ services:
       - "../frontend/tests/chart:/app/tests/helm/chart"
 
   test-chart-portal-server:
-    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.2@sha256:ddbefe5c47007c0a95ca9fb9052a920bfc5c80fb03f254bd6f5fd532c60c425b
+    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.4@sha256:ba5745426bc2486c1404bce21362c1bdc8f34df9cb48e519dfd4ed8c2fb1769c
     command: pytest tests/helm/chart
     profiles:
       - test
@@ -222,7 +222,7 @@ services:
       - "../portal-server/tests/chart:/app/tests/helm/chart"
 
   test-chart-portal-consumer:
-    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.2@sha256:ddbefe5c47007c0a95ca9fb9052a920bfc5c80fb03f254bd6f5fd532c60c425b
+    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.4@sha256:ba5745426bc2486c1404bce21362c1bdc8f34df9cb48e519dfd4ed8c2fb1769c
     command: pytest tests/helm/chart
     profiles:
       - test
@@ -231,7 +231,7 @@ services:
       - "../portal-consumer/tests/chart:/app/tests/helm/chart"
 
   test-chart-notifications-api:
-    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.2@sha256:ddbefe5c47007c0a95ca9fb9052a920bfc5c80fb03f254bd6f5fd532c60c425b
+    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.4@sha256:ba5745426bc2486c1404bce21362c1bdc8f34df9cb48e519dfd4ed8c2fb1769c
     command: pytest tests/helm/chart
     profiles:
       - test
@@ -272,7 +272,7 @@ services:
   helm-docs:
     profiles:
       - test
-    image: "jnorwood/helm-docs:v1.15.1@sha256:7461e4371ac7fe04f1d7057d65f4c3b60c15e3c3485c246a793e82a4ae58d60a"
+    image: "jnorwood/helm-docs:v1.16.1@sha256:2a582075b544e7cd3aa4d8aed78d3bd206b2e547ec5cb9c66ffb4cbde75f0525"
     command: "-c helm"
     volumes:
       - type: bind
