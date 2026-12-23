@@ -22,22 +22,11 @@ File: etc/logrotate.d/univention-portal
 Variables: logrotate/.*
 
 Type: file
-File: usr/lib/univention-portal/config/config.json
-Variables: ldap/hostdn
+File: etc/univention-portal/config.d/ucs.json
 Variables: ldap/base
-Variables: ldap/server/name
-Variables: ldap/server/port
-Variables: umc/http/interface
-Variables: umc/http/port
 Variables: groups/default/domainadmins
-Variables: portal/port
 Variables: portal/admin-groups
-Variables: portal/auth-mode
 Variables: portal/default-dn
-Variables: hostname
-Variables: domainname
-Variables: umc/web/sso/enabled
-Variables: server/role
 
 Type: file
 File: etc/univention-portal/server.env

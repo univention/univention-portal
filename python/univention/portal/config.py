@@ -29,13 +29,15 @@ from .log import get_logger
 logger = get_logger("config")
 
 _CONF = "/usr/lib/univention-portal/config/*.json"
+# Read last so that the values win. The UCS host mounts this directory.
+_CONF_OVERRIDES = "/etc/univention-portal/config.d/*.json"
 _DB = {}
 
 
 def load():
     _DB.clear()
     try:
-        for fname in sorted(glob(_CONF)):
+        for fname in sorted(glob(_CONF)) + sorted(glob(_CONF_OVERRIDES)):
             with open(fname) as fd:
                 _DB.update(json.load(fd))
     except EnvironmentError:

@@ -30,6 +30,21 @@ def test_load_config_success(mocked_portal_config):
     assert expected_config == mocked_portal_config._DB
 
 
+def test_load_config_overrides(mocked_portal_config, tmp_path):
+    (tmp_path / "ucs.json").write_text('{"port": 8091}')
+    mocked_portal_config._CONF_OVERRIDES = str(tmp_path / "*.json")
+    mocked_portal_config.load()
+    assert mocked_portal_config.fetch("port") == 8091
+    assert mocked_portal_config.fetch("fqdn") == "dataport.ucs"
+
+
+def test_load_config_without_overrides_directory(mocked_portal_config, tmp_path):
+    mocked_portal_config._CONF_OVERRIDES = str(tmp_path / "config.d" / "*.json")
+    mocked_portal_config.load()
+    assert mocked_portal_config.load.never_loaded is False
+    assert mocked_portal_config.fetch("port") == 8090
+
+
 def test_load_config_error(mocker, mocked_portal_config):
     # Set up
     mocked_portal_config._DB = {"old": "value"}

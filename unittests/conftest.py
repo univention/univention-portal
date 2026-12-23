@@ -83,6 +83,7 @@ def mocked_portal_config(get_file_path):
 
     reload(config)
     config._CONF = get_file_path("config*.json")
+    config._CONF_OVERRIDES = get_file_path("missing.d/*.json")
     return config
 
 
