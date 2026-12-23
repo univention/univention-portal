@@ -20,8 +20,16 @@ services:
       # PORTAL_SERVER_UMC_CHECK_ICONS makes the server stat every UMC module
       # icon. Without these the check fails and every UMC tile loses its icon.
       - /usr/share/univention-management-console-frontend/js/dijit/themes/umc/icons:/usr/share/univention-management-console-frontend/js/dijit/themes/umc/icons:ro
-      - /etc/univention/ssl/ucsCA/CAcert.pem:/etc/univention/ssl/ucsCA/CAcert.pem:ro
-      - /etc/machine.secret:/etc/machine.secret:ro
+      # Long syntax for files that UCS creates: docker reports an error if the
+      # file is missing. The short syntax creates a directory in its place.
+      - type: bind
+        source: /etc/univention/ssl/ucsCA/CAcert.pem
+        target: /etc/univention/ssl/ucsCA/CAcert.pem
+        read_only: true
+      - type: bind
+        source: /etc/machine.secret
+        target: /etc/machine.secret
+        read_only: true
       # Mount the directory: UCR replaces files by rename, a file mount goes stale.
       - /etc/univention-portal/config.d:/etc/univention-portal/config.d:ro
     ports:
@@ -34,7 +42,10 @@ services:
     restart: unless-stopped  # on-failure
     env_file: /etc/univention-portal/server.env
     volumes:
-      - /etc/univention/ssl/ucsCA/CAcert.pem:/etc/univention/ssl/ucsCA/CAcert.pem:ro
+      - type: bind
+        source: /etc/univention/ssl/ucsCA/CAcert.pem
+        target: /etc/univention/ssl/ucsCA/CAcert.pem
+        read_only: true
       - /usr/share/univention-portal/nginx.conf:/etc/nginx/nginx.conf:ro
     # The image does not run as root, tmpfs mounts belong to root by default.
     tmpfs:
