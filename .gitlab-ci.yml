@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 
 variables:
-  UCS_VERSION: "5.2-6"
+  UCS_VERSION: "5.2-8"
 
 include:
   - project: "univention/dev/nubus-for-k8s/common-ci"
@@ -23,11 +23,12 @@ include:
     inputs:
       pkg-dir: "."
       deb-image: "gitregistry.knut.univention.de/univention/dev/tooling/ci-components/deb-builder-5.2:jconde-debian-folder-d2c5a51f"
-  # TODO: Change back after merging ci-components
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-errata-build@jconde-debian-folder"
-    inputs:
-      debian-package: "nubus-portal"
-      pkg-dir: "."
+  # Disabled: the package is not published yet, see univention/dev/projects/portal#760
+  # # TODO: Change back after merging ci-components
+  # - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-errata-build@jconde-debian-folder"
+  #   inputs:
+  #     debian-package: "nubus-portal"
+  #     pkg-dir: "."
 
 build-deb:
   needs:
