@@ -1,0 +1,58 @@
+#!/bin/sh
+#
+# Univention Portal
+#
+# SPDX-FileCopyrightText: 2026 Univention GmbH
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Usage: portal-network up|down
+#
+# UMC binds a session to the IP it was issued to. The portal server validates
+# sessions from inside its container, so UMC has to accept the container network.
+# Without this, every portal session is destroyed on first use.
+
+set -e
+
+NETWORK="univention-portal"
+RANGES="umc/http/allowed-session-overtake/ranges"
+
+network_subnets () {
+	docker network inspect "$NETWORK" --format '{{range .IPAM.Config}}{{println .Subnet}}{{end}}' 2>/dev/null
+}
+
+set_ranges () {
+	[ "$1" != "$(ucr get "$RANGES")" ] || return 0
+	ucr set "$RANGES=$1"
+	# UMC reads the variable only when it starts. "--no-block" because this
+	# script runs inside the start job of another service.
+	systemctl --no-block try-restart univention-management-console-server.service
+}
+
+ranges_without () {
+	ucr get "$RANGES" | tr ',' '\n' | grep -vxF "$1" | paste -sd, -
+}
+
+case "$1" in
+up)
+	network_subnets >/dev/null || docker network create "$NETWORK"
+	for subnet in $(network_subnets); do
+		case ",$(ucr get "$RANGES")," in
+			*",$subnet,"*) ;;
+			*)
+				ranges="$(ucr get "$RANGES")"
+				set_ranges "${ranges:+$ranges,}$subnet"
+				;;
+		esac
+	done
+	;;
+down)
+	for subnet in $(network_subnets); do
+		set_ranges "$(ranges_without "$subnet")"
+	done
+	docker network rm "$NETWORK"
+	;;
+*)
+	echo "Usage: $0 up|down" >&2
+	exit 2
+	;;
+esac

@@ -1,6 +1,6 @@
 [Unit]
 Description=Univention Portal server
-After=apache2.service
+After=apache2.service docker.service
 
 [Install]
 WantedBy=multi-user.target
@@ -8,6 +8,7 @@ WantedBy=multi-user.target
 [Service]
 Type=simple
 EnvironmentFile=/etc/univention-portal/server.env
+ExecStartPre=/usr/lib/univention-portal/portal-network up
 ExecStart=docker-compose -f /usr/share/univention-portal/docker-compose.yaml -p univention-portal up --no-build
 # The listener drops events while the container is down. "-" because a stale
 # cache must not keep the portal from serving.

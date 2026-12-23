@@ -10,4 +10,8 @@
 
 a2dissite univention-portal.conf
 
+if [ "$1" = "remove" ]; then
+	/usr/lib/univention-portal/portal-network down || true
+fi
+
 exit 0
