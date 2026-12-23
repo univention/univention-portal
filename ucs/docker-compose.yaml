@@ -45,4 +45,7 @@ services:
 
 networks:
   default:
+    # Created by portal-network. It must outlive the containers, because UMC
+    # accepts portal sessions only from the address range of this network.
     name: univention-portal
+    external: true
