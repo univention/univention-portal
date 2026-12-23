@@ -1,4 +1,4 @@
-nubus-portal (6.7.0) UNRELEASED; urgency=medium
+nubus-portal (6.9.0) UNRELEASED; urgency=medium
 
   * Issue univention/dev/ucs#3416: The Debian package is now built from the
     portal repository instead of the UCS tree. The package deploys the
@@ -9,8 +9,14 @@ nubus-portal (6.7.0) UNRELEASED; urgency=medium
     nubus-portal. It conflicts with univention-portal and provides it, so
     apt swaps between the two. The empty python3-univention-portal
     transitional package is no longer built.
+  * Bug #60266: UCS 5.2-8 version bump.
+  * Bug #60124: The portal gained a deactivated "Register Passkey" entry.
+  * Bug #60187: The portal server is reachable on 127.0.0.1 only.
+  * Bug #60132: The frame-src of the portal allows blob: URLs.
+  * Bug #60001, Bug #60185: The LDAP ACL rules of the portal are combined
+    into one.
 
- -- Jaime Conde Segovia <conde-segovia@univention.de>  Thu, 17 Sep 2026 10:00:00 +0200
+ -- Jaime Conde Segovia <conde-segovia@univention.de>  Wed, 23 Dec 2026 10:00:00 +0100
 
 univention-portal (6.6.0) UNRELEASED; urgency=medium
 
