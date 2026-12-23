@@ -1,3 +1,3 @@
-0004-16: conffiles/usr/lib/univention-portal/config/config.json
+0004-16: conffiles/etc/univention-portal/config.d/ucs.json
 0009-3: nubus-portal
 0006-2: debian/nubus-portal.postinst
