@@ -349,9 +349,7 @@ if [ "$JS_LAST_EXECUTED_VERSION" = 0 ]; then
 	done
 fi
 
-export UNIVENTION_PORTAL_WAIT=60
-univention-portal add-default
-univention-portal update
+# The restart also updates the portal data, see ExecStartPost in the service
 systemctl restart univention-portal-server
 
 # One time action: Copy example custom css file
