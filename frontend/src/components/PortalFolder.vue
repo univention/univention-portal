@@ -66,7 +66,8 @@
         },
       ]"
       data-test="portal-folder"
-      role="dialog"
+      :role="inModal ? 'dialog' : undefined"
+      :aria-haspopup="inModal ? undefined : 'dialog'"
       :aria-modal="inModal ? 'true' : undefined"
       :aria-labelledby="inModal ? `${id}-content` : undefined"
       :aria-label="ariaLabelFolder"

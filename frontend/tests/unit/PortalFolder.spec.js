@@ -244,7 +244,8 @@ test('PortalFolder has correct ARIA attributes when inModal is false', async () 
 
   const folderBox = wrapper.find('[data-test="portal-folder"]');
   expect(folderBox.exists()).toBe(true);
-  expect(folderBox.attributes('role')).toBe('dialog');
+  expect(folderBox.attributes('role')).toBeUndefined();
+  expect(folderBox.attributes('aria-haspopup')).toBe('dialog');
   expect(folderBox.attributes('aria-modal')).toBeUndefined();
   expect(folderBox.attributes('aria-labelledby')).toBeUndefined();
   expect(folderBox.attributes('aria-label')).toBeTruthy();
