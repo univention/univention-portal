@@ -125,3 +125,4 @@ export default defineComponent({
   ::-webkit-scrollbar-thumb:hover
     background: var(--font-color-contrast-middle)
 </style>
+
