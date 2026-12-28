@@ -66,9 +66,9 @@ trigger-frontend:
         - "tests/**/*"
         - "helm/portal-frontend/**/*"
         - "docker/portal-asset-loader/*"
-        # TODO: Drop once the deb stops pinning the image tags. The deb pins
-        # both images to RELEASE_VERSION, so anything that rebuilds the deb
-        # must rebuild the images, or the deb pins a tag that was never pushed.
+        # The Debian package uses the images with its own version, so a package
+        # change must build them too.
+        # TODO: Use image digests instead, see univention/dev/projects/portal#759
         - "debian/**/*"
         - "ucs/**/*"
 
@@ -106,9 +106,9 @@ trigger-portal-server:
         - "univention-portal"
         - "univention-portal-server"
         - "requirements.txt"
-        # TODO: Drop once the deb stops pinning the image tags. The deb pins
-        # both images to RELEASE_VERSION, so anything that rebuilds the deb
-        # must rebuild the images, or the deb pins a tag that was never pushed.
+        # The Debian package uses the images with its own version, so a package
+        # change must build them too.
+        # TODO: Use image digests instead, see univention/dev/projects/portal#759
         - "debian/**/*"
         - "ucs/**/*"
 
