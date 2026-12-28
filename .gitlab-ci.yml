@@ -18,14 +18,11 @@ include:
       - "jobs/check-debian-updates.yaml"
       # - "templates/sonarqube.yaml"
 
-  # TODO: Change back after merging ci-components
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-aptly@jconde-debian-folder"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-aptly@2.38.0"
     inputs:
       pkg-dir: "."
-      deb-image: "gitregistry.knut.univention.de/univention/dev/tooling/ci-components/deb-builder-5.2:jconde-debian-folder-d2c5a51f"
   # Disabled: the package is not published yet, see univention/dev/projects/portal#760
-  # # TODO: Change back after merging ci-components
-  # - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-errata-build@jconde-debian-folder"
+  # - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-errata-build@2.38.0"
   #   inputs:
   #     debian-package: "nubus-portal"
   #     pkg-dir: "."
