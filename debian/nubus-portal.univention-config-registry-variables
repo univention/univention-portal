@@ -7,8 +7,8 @@ Elementtype=str
 Categories=portal
 
 [portal/port]
-Description[de]=Der Port, auf dem der Univention Portal Server läuft. Der Server ist nur unter 127.0.0.1 erreichbar.
-Description[en]=The port used by the Univention Portal server. The server listens on 127.0.0.1 only.
+Description[de]=Der Port, auf dem der Univention Portal Server läuft.
+Description[en]=The port used by the Univention Portal server.
 Default=8095
 Type=portnumber
 Categories=portal
@@ -50,8 +50,8 @@ Default=false
 Categories=portal
 
 [portal/feature-toggles/api_me]
-Description[de]=Wenn aktiviert, lädt das Portal die Benutzerdaten über den Endpunkt api/v1/me statt über die Portaldaten.
-Description[en]=If activated, the portal loads the user data from the api/v1/me endpoint instead of from the portal data.
+Description[de]=Wenn aktiviert, lädt das Portal zusätzliche Benutzerdaten wie Name und Foto aus UDM.
+Description[en]=If activated, the portal loads additional user data such as the name and photo from UDM.
 Type=bool
 Default=true
 Categories=portal
@@ -64,8 +64,8 @@ Default=false
 Categories=portal
 
 [portal/feature-toggles/left_sidebar]
-Description[de]=Wenn aktiviert, erscheint die Seitenleiste links statt rechts.
-Description[en]=If activated, the sidebar appears on the left instead of the right.
+Description[de]=Wenn aktiviert, zeigt das Portal links eine zusätzliche Seitenleiste mit der Portal-Navigation.
+Description[en]=If activated, the portal shows an additional sidebar with the portal navigation on the left.
 Type=bool
 Default=false
 Categories=portal
@@ -92,8 +92,8 @@ Default=false
 Categories=portal
 
 [portal/feature-toggles/umc_session_refresh]
-Description[de]=Wenn aktiviert, hält das Portal die Sitzung der Univention Management Console offen.
-Description[en]=If activated, the portal keeps the Univention Management Console session alive.
+Description[de]=Wenn aktiviert, hält das Portal die Sitzung der Univention Management Console offen. Gilt nur für Anmeldungen über SAML.
+Description[en]=If activated, the portal keeps the Univention Management Console session alive. Applies only to logins with SAML.
 Type=bool
 Default=false
 Categories=portal
