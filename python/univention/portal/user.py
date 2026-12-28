@@ -30,3 +30,4 @@ class User:
 
     def is_member_of(self, group):
         return group.lower() in self.groups
+
