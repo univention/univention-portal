@@ -33,6 +33,10 @@ build-deb:
     - job: "pre-semantic-release"
       artifacts: true
 
+# A blocking manual job would keep the pipeline from succeeding.
+aptly-remove:
+  allow_failure: true
+
 lint-pre-commit:
   before_script:
     - |
