@@ -203,7 +203,7 @@ services:
         target: /app/univention-portal-server
 
   test-chart-portal-frontend:
-    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.4@sha256:ba5745426bc2486c1404bce21362c1bdc8f34df9cb48e519dfd4ed8c2fb1769c
+    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.5@sha256:285016db800b8431842a832d56346bc91f2c734ab0d964657483d498410b47ad
     command: pytest tests/helm/chart
     profiles:
       - test
@@ -213,7 +213,7 @@ services:
       - "../frontend/tests/chart:/app/tests/helm/chart"
 
   test-chart-portal-server:
-    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.4@sha256:ba5745426bc2486c1404bce21362c1bdc8f34df9cb48e519dfd4ed8c2fb1769c
+    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.5@sha256:285016db800b8431842a832d56346bc91f2c734ab0d964657483d498410b47ad
     command: pytest tests/helm/chart
     profiles:
       - test
@@ -222,7 +222,7 @@ services:
       - "../portal-server/tests/chart:/app/tests/helm/chart"
 
   test-chart-portal-consumer:
-    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.4@sha256:ba5745426bc2486c1404bce21362c1bdc8f34df9cb48e519dfd4ed8c2fb1769c
+    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.5@sha256:285016db800b8431842a832d56346bc91f2c734ab0d964657483d498410b47ad
     command: pytest tests/helm/chart
     profiles:
       - test
@@ -231,7 +231,7 @@ services:
       - "../portal-consumer/tests/chart:/app/tests/helm/chart"
 
   test-chart-notifications-api:
-    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.4@sha256:ba5745426bc2486c1404bce21362c1bdc8f34df9cb48e519dfd4ed8c2fb1769c
+    image: gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.5@sha256:285016db800b8431842a832d56346bc91f2c734ab0d964657483d498410b47ad
     command: pytest tests/helm/chart
     profiles:
       - test
