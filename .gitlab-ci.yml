@@ -1,6 +1,6 @@
 ---
 
-# SPDX-FileCopyrightText: 2023-2024 Univention GmbH
+# SPDX-FileCopyrightText: 2023-2026 Univention GmbH
 # SPDX-License-Identifier: AGPL-3.0-only
 
 variables:
@@ -15,8 +15,12 @@ include:
       - "jobs/lint-pre-commit.yaml"
       - "jobs/lint-commit-messages.yaml"
       - "jobs/semantic-release-env.yaml"
+      - "jobs/container-build-external-buildkit.yaml"
+      - "jobs/package-and-publish-helm-charts-external.yaml"
+      - "jobs/generate-filesystem-sbom.yaml"
       - "jobs/check-debian-updates.yaml"
       # - "templates/sonarqube.yaml"
+  - component: "$CI_SERVER_FQDN/univention/dev/nubus-for-k8s/common-ci/vul-man@v1.75.0"
 
   - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-aptly@2.38.0"
     inputs:
@@ -27,11 +31,112 @@ include:
   #     debian-package: "nubus-portal"
   #     pkg-dir: "."
 
-build-deb:
-  needs:
-    - job: "prepare-aptly"
-    - job: "pre-semantic-release"
-      artifacts: true
+# Change groups. A package change also builds all images and charts, because
+# the package pins the images by digest.
+
+.frontend-changes: &frontend-changes
+  - ".gitlab-ci.yml"
+  - "Makefile"
+  - "docker/deb-builder/**/*"
+  - "docker/portal-asset-loader/**/*"
+  - "frontend/**/*"
+  - "helm/portal-frontend/**/*"
+
+.server-changes: &server-changes
+  - ".gitlab-ci.yml"
+  - "docker/portal-consumer/**/*"
+  - "docker/portal-extension/**/*"
+  - "docker/portal-server/**/*"
+  - "helm/portal-consumer/**/*"
+  - "helm/portal-server/**/*"
+  - "portal-consumer/**/*"
+  - "portal-server/**/*"
+  - "portal_consumer/**/*"
+  - "python/**/*"
+  - "requirements-test.txt"
+  - "requirements.txt"
+  - "setup.py"
+  - "udm/**/*"
+  - "unittests/**/*"
+  - "univention-portal"
+  - "univention-portal-server"
+
+.package-changes: &package-changes
+  - ".gitlab-ci.yml"
+  - "33nubus-portal.inst"
+  - "bin/**/*"
+  - "conffiles/**/*"
+  - "debian/**/*"
+  # The package ships the compiled frontend translations.
+  - "frontend/src/**/*.po"
+  - "key.svg"
+  - "listener/**/*"
+  - "login.svg"
+  - "portal-server-password-rotate"
+  - "ucs/**/*"
+  - "udm/**/*"
+  - "univention-blog.png"
+  - "univention-management-console.svg"
+  - "univention-portal-server.service"
+  - "univention-system-setup/**/*"
+
+# Rules
+
+.never-on-schedule: &never-on-schedule
+  if: '$CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "manual"'
+  when: "never"
+
+.always-on-default-branch: &always-on-default-branch
+  if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
+
+# For jobs with a matrix over IMAGE_NAME, chart names included.
+.rules-images:
+  rules:
+    - *never-on-schedule
+    - *always-on-default-branch
+    - changes: *package-changes
+    - if: "$IMAGE_NAME =~ /^portal-(frontend|asset-loader)$/"
+      changes: *frontend-changes
+    - if: "$IMAGE_NAME =~ /^portal-(server|consumer|extension)$/"
+      changes: *server-changes
+
+.rules-frontend-build:
+  rules:
+    - *never-on-schedule
+    - *always-on-default-branch
+    - changes: *package-changes
+    - changes: *frontend-changes
+
+.rules-frontend-test:
+  rules:
+    - *never-on-schedule
+    - *always-on-default-branch
+    - changes: *frontend-changes
+
+.rules-server-test:
+  rules:
+    - *never-on-schedule
+    - *always-on-default-branch
+    - changes: *server-changes
+
+# The rules of the debian-aptly component, limited to package changes.
+.rules-package:
+  rules:
+    - *never-on-schedule
+    - if: '$CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == "false"'
+      changes: *package-changes
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes: *package-changes
+
+.publish-matrix: &publish-matrix
+  - IMAGE_NAME:
+      - "portal-frontend"
+      - "portal-asset-loader"
+      - "portal-server"
+      - "portal-consumer"
+      - "portal-extension"
+
+# Lint
 
 lint-pre-commit:
   before_script:
@@ -43,74 +148,326 @@ lint-pre-commit:
       cp docker/.env.umc-gateway.example docker/.env.umc-gateway
       cp docker/.env.umc-server.example docker/.env.umc-server
 
-trigger-frontend:
-  stage: "trigger"
-  needs:
-    - job: "pre-semantic-release"
-      artifacts: true
-  variables:
-    RELEASE_VERSION: "${RELEASE_VERSION}"
-    PUBLIC_RELEASE: "${PUBLIC_RELEASE}"
-    SR_NO_RELEVANT_CHANGE: "${SR_NO_RELEVANT_CHANGE}"
-  trigger:
-    strategy: "depend"
-    include:
-      - local: "frontend/.gitlab-ci.yml"
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      when: "never"
-    - if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
-      when: "always"
-    - changes: &portal-frontend-changes
-        - "frontend/**/*"
-        - "tests/**/*"
-        - "helm/portal-frontend/**/*"
-        - "docker/portal-asset-loader/*"
-        # The Debian package uses the images with its own version, so a package
-        # change must build them too.
-        # TODO: Use image digests instead, see univention/dev/projects/portal#759
-        - "debian/**/*"
-        - "ucs/**/*"
+# Prepare
 
-trigger-portal-server:
-  stage: "trigger"
+generate-filesystem-sbom:
+  tags:
+    - "dae-m"
+  variables:
+    FOLDER: "frontend"
+  rules: !reference [.rules-frontend-build, rules]
+
+build-debian-package-builder:
+  stage: "prepare"
+  extends: ".buildkit"
+  tags:
+    - "dae-m"
   needs:
     - job: "pre-semantic-release"
       artifacts: true
   variables:
-    RELEASE_VERSION: "${RELEASE_VERSION}"
-    PUBLIC_RELEASE: "${PUBLIC_RELEASE}"
-    SR_NO_RELEVANT_CHANGE: "${SR_NO_RELEVANT_CHANGE}"
-  trigger:
-    strategy: "depend"
-    include:
-      - local: "portal-server/.gitlab-ci.yml"
+    IMAGE_NAME: "deb-builder"
+  rules: !reference [.rules-frontend-build, rules]
+
+i18n:
+  stage: "prepare"
+  tags:
+    - "dae-m"
+  needs:
+    # Every buildkit job exports BUILD_IMAGE_TAG, so need only this one.
+    - job: "build-debian-package-builder"
+  image: "$BUILD_IMAGE_TAG"
+  script:
+    - |
+      make l10n-build
+  artifacts:
+    paths:
+      - "frontend/public/i18n"
+    expire_in: "1 week"
+  rules: !reference [.rules-frontend-build, rules]
+
+prepare-aptly:
+  rules: !reference [.rules-package, rules]
+
+# Build
+
+container-build:
+  tags:
+    - "$RUNNER_TAG"
+  variables:
+    BUILD_CONTEXT: "$CI_PROJECT_DIR"
+    DOCKERFILE_PATH: "docker/${IMAGE_NAME}/Dockerfile"
+    RUNNER_TAG: "dae-s"
+  parallel:
+    matrix:
+      - IMAGE_NAME: "portal-frontend"
+        BUILD_CONTEXT: "$CI_PROJECT_DIR/frontend"
+        DOCKERFILE_PATH: "frontend/Dockerfile"
+        RUNNER_TAG: "dae-m"
+      - IMAGE_NAME: "portal-asset-loader"
+        BUILD_CONTEXT: "$CI_PROJECT_DIR/docker/portal-asset-loader"
+        RUNNER_TAG: "dae-m"
+      - IMAGE_NAME:
+          - "portal-server"
+          - "portal-extension"
+  before_script:
+    - |
+      if [ "${IMAGE_NAME}" = "portal-frontend" ]; then
+        cp "${CI_PROJECT_DIR}/sbom-fs-frontend.cdx.json" "${CI_PROJECT_DIR}/frontend"
+      fi
+  rules: !reference [.rules-images, rules]
+
+# Built FROM the portal-server image
+container-build-portal-consumer:
+  stage: "build"
+  extends: ".buildkit"
+  needs:
+    - job: "container-build"
+      parallel:
+        matrix:
+          - IMAGE_NAME: "portal-server"
+      artifacts: false
+    - job: "pre-semantic-release"
+      artifacts: true
+  variables:
+    IMAGE_NAME: "portal-consumer"
+    DOCKERFILE_PATH: "docker/portal-consumer/Dockerfile"
+    BUILD_CONTEXT: "$CI_PROJECT_DIR"
+    BUILD_ARGS: "--opt build-arg:PORTAL_BASE_IMAGE_TAG=${RELEASE_VERSION}"
+  rules: !reference [.rules-images, rules]
+
+build-frontend-test-runner:
+  stage: "build"
+  extends: ".buildkit"
+  tags:
+    - "dae-m"
+  variables:
+    IMAGE_NAME: "portal-frontend-test-runner"
+    BUILD_TARGET: "base"
+    BUILD_CONTEXT: "$CI_PROJECT_DIR/frontend"
+  rules: !reference [.rules-frontend-test, rules]
+
+build-frontend-test-runner-ui:
+  stage: "build"
+  extends: ".buildkit"
+  tags:
+    - "dae-m"
+  variables:
+    IMAGE_NAME: "portal-frontend-test-runner-ui"
+    BUILD_CONTEXT: "$CI_PROJECT_DIR/frontend"
+    DOCKERFILE_PATH: "frontend/Dockerfile.test"
+  rules: !reference [.rules-frontend-test, rules]
+
+build-portal-server-test-runner:
+  stage: "build"
+  extends: ".buildkit"
+  variables:
+    IMAGE_NAME: "portal-server-test-runner"
+    DOCKERFILE_PATH: "docker/portal-server/Dockerfile"
+    BUILD_TARGET: "test"
+    BUILD_CONTEXT: "$CI_PROJECT_DIR"
+  rules: !reference [.rules-server-test, rules]
+
+# Test
+
+.frontend-test:
+  stage: "test"
+  tags:
+    - "dae-m"
+  rules: !reference [.rules-frontend-test, rules]
+
+lint-portal-frontend:
+  extends: ".frontend-test"
+  needs:
+    - job: "build-frontend-test-runner"
+    - job: "pre-semantic-release"
+      artifacts: true
+  image: "$CI_REGISTRY_IMAGE/portal-frontend-test-runner:${RELEASE_VERSION}"
+  script:
+    - |
+      yarn --cwd=/app lint
+
+test-portal-frontend-unit:
+  extends: ".frontend-test"
+  needs:
+    - job: "build-frontend-test-runner"
+    - job: "pre-semantic-release"
+      artifacts: true
+  image: "$CI_REGISTRY_IMAGE/portal-frontend-test-runner:${RELEASE_VERSION}"
+  script:
+    - |
+      yarn --cwd=/app test:unit
+
+test-portal-frontend-ui:
+  extends: ".frontend-test"
+  needs:
+    - job: "build-frontend-test-runner-ui"
+    - job: "pre-semantic-release"
+      artifacts: true
+  image: "$CI_REGISTRY_IMAGE/portal-frontend-test-runner-ui:${RELEASE_VERSION}"
+  artifacts:
+    when: "always"
+    paths:
+      - "frontend/tests/e2e/videos/**/*.mp4"
+      - "frontend/tests/e2e/screenshots/**/*.png"
+    expire_in: "1 day"
+  script:
+    - |
+      yarn --cwd=/app test:e2e:headless --browser chrome
+  after_script:
+    - |
+      # We generate the artifact in the Docker WORKDIR (/app), while Gitlab expects the artifacts in the runner's working
+      # directory. https://docs.gitlab.com/ee/ci/pipelines/job_artifacts.html
+      # So we copy the artifacts from our build directory to where Gitlab expects.
+      # TODO: cp will fail if the folder does not exist. Is there a better way?
+      cp -r /app/tests/e2e/videos /builds/${CI_PROJECT_PATH}/frontend/tests/e2e/videos
+      cp -r /app/tests/e2e/screenshots /builds/${CI_PROJECT_PATH}/frontend/tests/e2e/screenshots
+
+test-portal-server:
+  stage: "test"
+  needs:
+    - job: "build-portal-server-test-runner"
+    - job: "pre-semantic-release"
+      artifacts: true
+  image: "$CI_REGISTRY_IMAGE/portal-server-test-runner:${RELEASE_VERSION}"
+  variables:
+    OBJECT_STORAGE_ENDPOINT: "stub_minio"
+    OBJECT_STORAGE_BUCKET: "stub_bucket"
+    OBJECT_STORAGE_ACCESS_KEY_ID: "stub_user"
+    OBJECT_STORAGE_SECRET_ACCESS_KEY: "stub_value"
+    PORTAL_SERVER_ADMIN_GROUP: "cn=Domain Admins,cn=groups,dc=univention,dc=test"
+    PORTAL_SERVER_UCS_INTERNAL_PATH: "portal-data"
+    PORTAL_SERVER_UMC_GET_URL: "stub-umc-get-urll"
+    PORTAL_SERVER_UMC_SESSION_URL: "stub-umc-session-url"
+  script:
+    - pip3 install -e . -r requirements-test.txt --no-deps --no-build-isolation
+    - >
+      pytest
+      --cov=python/univention/portal
+      --cov-report=term
+      --cov-report=xml:coverage.xml
+      unittests
+  coverage: '/(?i)total.*? (100(?:\.0+)?\%|[1-9]?\d(?:\.\d+)?\%)$/'
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: "cobertura"
+        path: "coverage.xml"
+  rules: !reference [.rules-server-test, rules]
+
+.test-chart:
+  stage: "test"
+  needs: []
+  image: "gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.5@sha256:285016db800b8431842a832d56346bc91f2c734ab0d964657483d498410b47ad"
+
+test-chart-portal-frontend:
+  extends: ".test-chart"
+  script:
+    - helm dep build helm/portal-frontend
+    - pytest frontend/tests/chart
+  rules: !reference [.rules-frontend-test, rules]
+
+test-chart-portal-server:
+  extends: ".test-chart"
+  script:
+    - helm dep build helm/portal-server
+    - pytest portal-server/tests/chart
+  rules: !reference [.rules-server-test, rules]
+
+test-chart-portal-consumer:
+  extends: ".test-chart"
+  script:
+    - helm dep build helm/portal-consumer
+    - pytest portal-consumer/tests/chart
+  rules: !reference [.rules-server-test, rules]
+
+# Package and publish
+
+package-helm-charts:
+  parallel:
+    matrix:
+      - IMAGE_NAME:
+          - "portal-frontend"
+          - "portal-server"
+          - "portal-consumer"
+  rules: !reference [.rules-images, rules]
+
+push-image-external:
+  parallel:
+    matrix: *publish-matrix
+  rules: !reference [.rules-images, rules]
+
+container-sign-external:
+  parallel:
+    matrix: *publish-matrix
+  rules: !reference [.rules-images, rules]
+
+container-release-attestation:
+  needs:
+    # Optional: MRs do not build the images of an unchanged component.
+    - job: "container-build"
+      optional: true
+    - job: "container-build-portal-consumer"
+      optional: true
+    - job: "push-image-external"
+      optional: true
+    - job: "pre-semantic-release"
+      artifacts: true
+  parallel:
+    matrix: *publish-matrix
+  rules: !reference [.rules-images, rules]
+
+publish-chart-external:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "schedule"'
-      when: "never"
-    - if: "$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH"
-      when: "always"
-    - changes: &portal-server-changes
-        - "docker/portal-server/**/*"
-        - "docker/portal-consumer/**/*"
-        - "docker/portal-extension/**/*"
-        - "helm/portal-server/**/*"
-        - "helm/portal-consumer/**/*"
-        - "portal_consumer/**/*"
-        - "portal-server/**/*"
-        - "python/**/*"
-        - "setup.py"
-        - "tests/**/*"
-        - "udm/**/*"
-        - "unittests/**/*"
-        - "univention-portal"
-        - "univention-portal-server"
-        - "requirements.txt"
-        # The Debian package uses the images with its own version, so a package
-        # change must build them too.
-        # TODO: Use image digests instead, see univention/dev/projects/portal#759
-        - "debian/**/*"
-        - "ucs/**/*"
+    - *never-on-schedule
+    - *always-on-default-branch
+    - changes: *package-changes
+    - changes: *frontend-changes
+    - changes: *server-changes
+
+build-deb:
+  stage: "publish"
+  needs:
+    - job: "prepare-aptly"
+    - job: "pre-semantic-release"
+      artifacts: true
+    - job: "push-image-external"
+      artifacts: true
+  before_script:
+    # Nothing was pushed without a relevant change
+    - !reference [.exit-if-no-relevant-change-script, script]
+    # Assign before export, so that a missing file fails the job.
+    - |
+      PORTAL_SERVER_IMAGE="$(cat pushed/portal-server)"
+      PORTAL_FRONTEND_IMAGE="$(cat pushed/portal-frontend)"
+      export PORTAL_SERVER_IMAGE PORTAL_FRONTEND_IMAGE
+  rules: !reference [.rules-package, rules]
+
+aptly-remove:
+  rules:
+    - *never-on-schedule
+    - if: '$CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == "false"'
+      changes: *package-changes
+      when: "manual"
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      changes: *package-changes
+      when: "manual"
+
+# Analysis
+
+container-malware-scan:
+  parallel:
+    matrix: *publish-matrix
+  rules:
+    # The images are not built on scheduled pipelines
+    - *never-on-schedule
+    - if: "$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"
+
+sbom-upload:
+  parallel:
+    matrix: *publish-matrix
+
+# Scheduled
 
 check-debian-updates:
   parallel:
