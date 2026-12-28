@@ -4,7 +4,7 @@
 services:
   portal-server:
     container_name: univention-portal-server
-    image: __IMAGE_REGISTRY__/portal-server:__IMAGE_TAG__
+    image: __PORTAL_SERVER_IMAGE__
     security_opt:
       - seccomp:/etc/docker/seccomp-systemd.json
     restart: unless-stopped  # on-failure
@@ -34,7 +34,7 @@ services:
       - "127.0.0.1:${PORTAL_PORT:-8095}:80"
   portal-frontend:
     container_name: univention-portal-frontend
-    image: __IMAGE_REGISTRY__/portal-frontend:__IMAGE_TAG__
+    image: __PORTAL_FRONTEND_IMAGE__
     security_opt:
       - seccomp:/etc/docker/seccomp-systemd.json
     restart: unless-stopped  # on-failure
