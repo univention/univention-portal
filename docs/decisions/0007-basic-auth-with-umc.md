@@ -5,6 +5,7 @@
 - status: final
 - date: 2023-03-09
 - deciders: tkintscher
+- amended: 2026-12-29, see [Exception: portal containers on UCS](#exception-portal-containers-on-ucs)
 
 ---
 
@@ -104,3 +105,41 @@ The endpoints mentioned above are exposed on the UCS machine
 and require Basic auth with the username `portal-server` and an pre-agreed-upon password.
 
 In between, the option to expose the UMC directly can be investigated further.
+
+## Exception: portal containers on UCS
+
+The Debian package `nubus-portal` runs the portal in containers on the UCS host, next to the UMC.
+This setup does not use Basic auth.
+Instead, the UMC accepts user sessions from the Docker network of the portal.
+
+### How it works
+
+- The portal-server sends the session cookie of the user to the UMC, through the Apache of the UCS host.
+- The UMC then sees the IP address of the container instead of the user's IP address.
+  Without an exception, it rejects the session.
+- [`ucs/portal-network`](../../ucs/portal-network) creates the Docker network `univention-portal`.
+  It adds the subnet to the UCR variable `umc/http/allowed-session-overtake/ranges`.
+  The UMC then treats this subnet like localhost.
+
+### Which containers share the network
+
+Only the two containers in [`ucs/docker-compose.yaml`](../../ucs/docker-compose.yaml):
+
+- `univention-portal-server`, which needs the access.
+- `univention-portal-frontend`, which only serves static files and does not contact the UMC.
+
+Do not connect other containers to this network.
+They could then use a user session from an IP address that the UMC trusts.
+
+### Why this is acceptable
+
+- Before, the portal-server ran directly on the UCS host and used the exception for localhost.
+  The new exception only adds one Docker network on the same host.
+- A request still needs a valid session ID.
+  The exception skips only the check of the IP address.
+- No shared secret is needed.
+
+### Where Basic auth still applies
+
+Basic auth is still the decision if the portal-server does not run on the UCS host but uses its UMC.
+An example is the development setup in [`ansible/`](../../ansible/README.md).
