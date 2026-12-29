@@ -8,15 +8,6 @@
 
 #DEBHELPER#
 
-# The portal is proxied to the containers. A document root under /var/www
-# shadows the apache proxy rules, so drop the links this package used to create.
-for portal_path in $(ucr get portal/paths | tr ',' ' '); do
-	link="/var/www/${portal_path#/}"
-	if [ -L "$link" ] && [ "$(readlink -f "$link")" = "/usr/share/univention-portal" ]; then
-		rm -f "$link"
-	fi
-done
-
 a2ensite univention-portal.conf
 
 # shellcheck source=/dev/null
