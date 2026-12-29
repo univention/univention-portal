@@ -8,18 +8,6 @@
 
 #DEBHELPER#
 
-# Feature toggles the portal frontend knows about. Listing them all keeps them
-# discoverable with "ucr search portal/feature-toggles".
-ucr set \
-	portal/feature-toggles/api_me?true \
-	portal/feature-toggles/centered_layout?false \
-	portal/feature-toggles/left_sidebar?false \
-	portal/feature-toggles/native_html_list?false \
-	portal/feature-toggles/newsfeed?false \
-	portal/feature-toggles/notifications_api?false \
-	portal/feature-toggles/umc_session_refresh?false \
-	portal/feature-toggles/welcome_message?false
-
 # The portal is proxied to the containers. A document root under /var/www
 # shadows the apache proxy rules, so drop the links this package used to create.
 for portal_path in $(ucr get portal/paths | tr ',' ' '); do
