@@ -30,18 +30,20 @@ packaging:
 
 - [Ansible in `ansible/`](./ansible/) -- Ansible scripts which capture useful
   and needed tweaks to adjust the state of a given UCS machine.
-- [Debian Package in `debian/`](./debian/) -- (deprecated) Configuration and
-  scripts to build a Debian package out of the codebase. This has in the past
-  also been used to develop the portal on a UCS machine. We keep it in a working
-  state until the migration towards containers has been fully achieved and
-  proven to be solid also for all use cases from a developer's perspective.
+- [Debian Package in `debian/`](./debian/) -- Builds the package `nubus-portal`.
+  It runs the portal on a UCS machine, based on the container images.
+- [UCS packaging in `ucs/`](./ucs/) -- Files that only the Debian package needs:
+  the Docker Compose file for UCS, the nginx configuration, the default
+  `portals.json`, and the helper `portal-network` for the Docker network.
 - [Docker in `docker/`](./docker) -- Docker based tooling is kept inside of the
   subdirectory `./docker/`. An exception are the Dockerfiles related to a
   component, those are typically in the root folder of the respective component.
+  Another exception is the UCS packaging in [`ucs/`](./ucs/).
   The packaging of new components is only based on docker containers, old
   components are being migrated into a container based packaging.
 - [Docker Compose in `docker/`](./docker) -- Docker compose is in use as a
   convenience utility to ease the process of starting the application locally.
+  This is not the Compose file that runs on UCS.
 - [Helm in `helm/`](./helm) -- Helm is used as a package manager to ease the
   installation in Kubernetes.
 - [Gitlab CI in `.gitlab-ci.yml`](./.gitlab-ci.yml) -- The pipeline
