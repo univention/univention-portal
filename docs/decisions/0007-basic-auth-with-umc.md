@@ -142,4 +142,3 @@ They could then use a user session from an IP address that the UMC trusts.
 ### Where Basic auth still applies
 
 Basic auth is still the decision if the portal-server does not run on the UCS host but uses its UMC.
-An example is the development setup in [`ansible/`](../../ansible/README.md).
