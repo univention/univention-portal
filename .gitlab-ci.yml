@@ -305,6 +305,10 @@ test-portal-frontend-ui:
     - job: "pre-semantic-release"
       artifacts: true
   image: "$CI_REGISTRY_IMAGE/portal-frontend-test-runner-ui:${RELEASE_VERSION}"
+  variables:
+    # The tests run in /app, but GitLab collects artifacts only from the project directory.
+    CYPRESS_VIDEOS_FOLDER: "$CI_PROJECT_DIR/frontend/tests/e2e/videos"
+    CYPRESS_SCREENSHOTS_FOLDER: "$CI_PROJECT_DIR/frontend/tests/e2e/screenshots"
   artifacts:
     when: "always"
     paths:
@@ -314,14 +318,6 @@ test-portal-frontend-ui:
   script:
     - |
       yarn --cwd=/app test:e2e:headless --browser chrome
-  after_script:
-    - |
-      # We generate the artifact in the Docker WORKDIR (/app), while Gitlab expects the artifacts in the runner's working
-      # directory. https://docs.gitlab.com/ee/ci/pipelines/job_artifacts.html
-      # So we copy the artifacts from our build directory to where Gitlab expects.
-      # TODO: cp will fail if the folder does not exist. Is there a better way?
-      cp -r /app/tests/e2e/videos /builds/${CI_PROJECT_PATH}/frontend/tests/e2e/videos
-      cp -r /app/tests/e2e/screenshots /builds/${CI_PROJECT_PATH}/frontend/tests/e2e/screenshots
 
 test-portal-server:
   stage: "test"
