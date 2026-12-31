@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # SPDX-FileCopyrightText: 2023-2026 Univention GmbH
 
-ARG UCS_BASE_IMAGE_TAG=5.2.8-build.20261224@sha256:54b526edba117b4844753c07d105555df78d7cc6320317a1708cc2e8e104e8bd
+ARG UCS_BASE_IMAGE_TAG=5.2.8-build.20261231@sha256:b7c4b9bd879120914f4b1eb1adb52458a9397f045d5fdda25e7056c143493620
 ARG UCS_BASE_IMAGE=gitregistry.knut.univention.de/univention/dev/projects/ucs-base-image/ucs-base
 
 ###############################################################################
@@ -86,7 +86,7 @@ RUN yarn build
 ###############################################################################
 # Starts production nginx server
 
-FROM gitregistry.knut.univention.de/univention/dev/projects/ucs-base-image/ucs-distroless-nginx:5.3.0-build.20261224@sha256:72c74380c29eadf1452842988a40235a9f7159224152b16c9f293e69a017d538 AS final
+FROM gitregistry.knut.univention.de/univention/dev/projects/ucs-base-image/ucs-distroless-nginx:5.3.0-build.20261231@sha256:72c74380c29eadf1452842988a40235a9f7159224152b16c9f293e69a017d538 AS final
 
 COPY --from=build /app/dist /var/www/html/univention/portal
 COPY --from=build /app/dist /var/www/html/univention/selfservice
